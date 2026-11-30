@@ -19,12 +19,14 @@ those genres relate to each other. Our project answers two questions:
 1. Which genre combinations appear together most often on Netflix
    (for example, dramas + romance vs. comedies + romance)?
 2. How can those relationships help a viewer find something to watch?
-### Planned Features
+### Features
  
-- **Genre combination analysis:** find the most common genre pairings in the catalog
+- **Genre combination analysis:** find the most common genre pairings in the catalog,
+  or the genres most often paired with one you choose
 - **Movies vs. TV shows:** compare genre patterns between the two content types
-- **Visualizations:** charts of the top genre combinations
-- **Recommendations:** suggest titles that match the genres a user selects
+- **Visualizations:** charts of the genre combinations and comparisons
+- **Recommendations:** suggest titles that match the genres a user selects, with optional
+  filters for content type, rating, and release year
 ## Dataset
  
 This project uses the **Netflix Movies and TV Shows** dataset from Kaggle.
@@ -78,6 +80,34 @@ uv run python src/load_data.py
 ```
  
 You should see `(8807, 12)` followed by the first few rows of the dataset.
+
+## Usage
+
+Start the program from the project folder:
+
+```bash
+uv run python src/main.py
+# or, with pip: python src/main.py
+```
+
+Type a number to choose a menu option:
+
+1. View top genre combinations
+2. Explore one genre's pairings
+3. Compare movies and TV shows
+4. Get recommendations
+5. Exit
+
+Options 1-3 can also show a chart. Close the chart window to return to the menu.
+
+## Tests
+
+The tests use small made-up data, so they don't need the dataset:
+
+```bash
+uv run python -m unittest discover tests
+# or, with pip: python -m unittest discover tests
+```
  
 ## Project Structure
  
@@ -87,7 +117,11 @@ fantasticfour-netflix-shows/
 │   └── README.md
 ├── notebooks/          # exploratory analysis notebooks
 ├── src/                # Python source code
-│   └── load_data.py    # loads the Netflix dataset
+│   ├── main.py         # terminal program (start here)
+│   ├── genre_utils.py  # cleaning, genre analysis, and recommendations
+│   ├── charts.py       # charts shown by the program
+│   └── load_data.py    # quick check that the dataset loads
+├── tests/              # unit tests
 ├── .gitignore
 ├── pyproject.toml      # project dependencies (uv)
 ├── uv.lock

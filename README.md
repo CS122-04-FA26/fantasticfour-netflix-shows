@@ -33,7 +33,7 @@ This project uses the **Netflix Movies and TV Shows** dataset from Kaggle.
  
 - **Link:** https://www.kaggle.com/datasets/shivamb/netflix-shows
 - **License:** CC0: Public Domain
-- **Size:** 8,807 rows, 12 columns, ~3.24 MB
+- **Size:** 8,807 rows, 12 columns, ~3.4 MB
 Each row is one movie or TV show available on Netflix as of 2021, with its type, title,
 director, cast, country, date added, release year, rating, duration, genres
 (`listed_in`), and a short description. The `listed_in` column is the core of this
@@ -47,7 +47,7 @@ The data file is **not** stored in this repository. See
 ### 1. Clone the repository
  
 ```bash
-git clone git@github.com:CS122-04-FA26/fantasticfour-netflix-shows.git
+git clone https://github.com/CS122-04-FA26/fantasticfour-netflix-shows.git
 cd fantasticfour-netflix-shows
 ```
  
@@ -113,18 +113,23 @@ uv run python -m unittest discover tests
  
 ```
 fantasticfour-netflix-shows/
-├── data/               # dataset download instructions (data file not committed)
+├── data/                         # dataset download instructions (data file not committed)
 │   └── README.md
-├── notebooks/          # exploratory analysis notebooks
-├── src/                # Python source code
-│   ├── main.py         # terminal program (start here)
-│   ├── genre_utils.py  # cleaning, genre analysis, and recommendations
-│   ├── charts.py       # charts shown by the program
-│   └── load_data.py    # quick check that the dataset loads
-├── tests/              # unit tests
+├── docs/
+│   └── Netflix Genre Analyzer Progress.pdf   # progress presentation
+├── notebooks/
+│   └── Project_Assignment_02.ipynb  # data exploration and genre analysis
+├── src/                          # Python source code
+│   ├── main.py                   # terminal program (start here)
+│   ├── genre_utils.py            # cleaning, genre analysis, and recommendations
+│   ├── charts.py                 # charts shown by the program
+│   └── load_data.py              # quick check that the dataset loads
+├── tests/                        # unit tests (no dataset needed)
+│   ├── test_genre_utils.py
+│   └── test_main.py
 ├── .gitignore
-├── pyproject.toml      # project dependencies (uv)
+├── pyproject.toml                # project dependencies (uv)
 ├── uv.lock
-├── requirements.txt    # project dependencies (pip)
+├── requirements.txt              # project dependencies (pip)
 └── README.md
 ```

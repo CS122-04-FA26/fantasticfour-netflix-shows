@@ -1,17 +1,6 @@
-from pathlib import Path
-import pandas as pd
+"""Quick check that the dataset is in place. Run: python src/load_data.py"""
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "netflix_titles.csv"
-
-
-def load_netflix_data():
-    """Load the Netflix dataset from the data folder."""
-    if not DATA_PATH.exists():
-        raise FileNotFoundError(
-            f"Dataset not found at {DATA_PATH}. See data/README.md for download steps."
-        )
-    return pd.read_csv(DATA_PATH)
-
+from genre_utils import load_netflix_data
 
 if __name__ == "__main__":
     df = load_netflix_data()

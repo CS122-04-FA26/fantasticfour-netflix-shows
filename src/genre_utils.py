@@ -167,15 +167,73 @@ def co_occurrence_matrix(genre_lists, genres):
     return matrix
 
 
-def recommend_titles(df, preferred_genres, content_type=None, top_n=10):
+def single_type_genres(df):
+    """Find genres that only exist for one content type.
+
+    Netflix only has a "Crime" label for TV shows, for example, so a zero for
+    crime movies comes from the labels and not from a lack of crime movies.
+    Example: {'Crime': 'TV Show', 'Independent': 'Movie'}
+    """
+    types_by_genre = {}
+    for content_type, genres in zip(df["type"], df["genres"]):
+        for genre in genres:
+            types_by_genre.setdefault(genre, set()).add(content_type)
+    return {
+        genre: next(iter(types))
+        for genre, types in types_by_genre.items()
+        if len(types) == 1
+    }
+
+
+def compare_genre_pairs(df, top_n=6, exclude=()):
+    """Compare the top genre pairs of movies and TV shows.
+
+    Uses the top pairs of each type. Percentages are the share of all titles
+    of that type, because there are more than twice as many movies as shows.
+    """
+    movies = df.loc[df["type"] == "Movie", "genres"]
+    shows = df.loc[df["type"] == "TV Show", "genres"]
+    movie_pairs = count_genre_pairs(movies, exclude)
+    show_pairs = count_genre_pairs(shows, exclude)
+
+    pairs = [pair for pair, _ in movie_pairs.most_common(top_n)]
+    pairs += [pair for pair, _ in show_pairs.most_common(top_n) if pair not in pairs]
+
+    rows = []
+    for pair in pairs:
+        rows.append({
+            "pair": pair,
+            "movies": movie_pairs[pair],
+            "movie_percent": movie_pairs[pair] / max(len(movies), 1) * 100,
+            "shows": show_pairs[pair],
+            "show_percent": show_pairs[pair] / max(len(shows), 1) * 100,
+        })
+    columns = ["pair", "movies", "movie_percent", "shows", "show_percent"]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def recommend_titles(df, preferred_genres, content_type=None, top_n=10,
+                     ratings=None, min_year=None, max_year=None):
     """Recommend titles that match the most preferred genres.
 
     Score = how many of the user's preferred genres a title has.
     Ties are broken by newest release year.
+
+    Optional filters: content_type ("Movie" or "TV Show"), ratings (a list
+    such as ["PG", "PG-13"]), and the earliest and latest release year.
     """
     preferred = set(preferred_genres)
-    candidates = df if content_type is None else df[df["type"] == content_type]
-    scores = candidates["genres"].apply(lambda genres: len(preferred & set(genres)))
+    candidates = df
+    if content_type is not None:
+        candidates = candidates[candidates["type"] == content_type]
+    if ratings:
+        candidates = candidates[candidates["rating"].isin(ratings)]
+    if min_year is not None:
+        candidates = candidates[candidates["release_year"] >= min_year]
+    if max_year is not None:
+        candidates = candidates[candidates["release_year"] <= max_year]
+
+    scores = [len(preferred & set(genres)) for genres in candidates["genres"]]
     result = candidates.assign(match_score=scores)
     result = result[result["match_score"] > 0]
     result = result.sort_values(["match_score", "release_year"], ascending=[False, False])
